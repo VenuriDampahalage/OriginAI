@@ -1,12 +1,14 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import HomePage from './pages/HomePage'
+import LoginPage from './pages/LoginPage'
 
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<HomePage />} />
-        {/* Additional pages (Login, Register, Workspace, Admin) will be wired one by one */}
+        <Route path="/login" element={<LoginPage />} />
+        {/* Additional pages (Register, Workspace, Admin) will be wired one by one */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
