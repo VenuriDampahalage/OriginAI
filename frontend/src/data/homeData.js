@@ -95,29 +95,14 @@ export const WORKFLOW_STEPS = [
   },
 ]
 
-export const PLATFORM_STATS = [
-  {
-    id: 'sources',
-    title: '250K+',
-    subtitle: 'Academic Sources',
-    icon: 'book',
-  },
-  {
-    id: 'agents',
-    title: '3+',
-    subtitle: 'Specialized Agents',
-    icon: 'users',
-  },
-  {
-    id: 'speed',
-    title: 'Fast & Reliable',
-    subtitle: 'Responses',
-    icon: 'zap',
-  },
-  {
-    id: 'audience',
-    title: 'Built for',
-    subtitle: 'Students & Researchers',
-    icon: 'heart',
-  },
+export const FOOTER_PAGE_LINKS = [
+  { label: 'Home', href: '#top', type: 'anchor' },
+  { label: 'Chat', href: '/workspace', type: 'route' },
+  { label: 'Features', href: '#features', type: 'anchor' },
+  { label: 'About', href: '#how-it-works', type: 'anchor' },
+]
+
+export const FOOTER_LEGAL_LINKS = [
+  { label: 'Privacy Policy', href: '#privacy' },
+  { label: 'Terms of Use', href: '#terms' },
 ]
