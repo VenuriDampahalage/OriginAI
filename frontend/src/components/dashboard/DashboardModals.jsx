@@ -5,6 +5,7 @@ import {
   Bookmark,
   FileText,
   FolderOpen,
+  LogIn,
   MessageSquare,
   User,
   X,
@@ -303,14 +304,17 @@ export function ProfileSettingsModal({
   onSave,
   onClose,
 }) {
-  const [name, setName] = useState(profile.name)
-  const [department, setDepartment] = useState(profile.department)
-  const [citationStyle, setCitationStyle] = useState(profile.citationStyle)
+  const [name, setName] = useState(profile?.name || '')
+  const [department, setDepartment] = useState(profile?.department || '')
+  const [citationStyle, setCitationStyle] = useState(
+    profile?.citationStyle || 'APA 7th'
+  )
 
   if (!isOpen) return null
 
   const handleSubmit = (event) => {
     event.preventDefault()
+    if (!profile) return
     onSave({
       ...profile,
       name: name.trim() || profile.name,
@@ -340,7 +344,9 @@ export function ProfileSettingsModal({
               >
                 Settings &amp; My Profile
               </h2>
-              <p className="text-xs text-ink-secondary">{profile.email}</p>
+              <p className="text-xs text-ink-secondary">
+                {profile?.email || 'Not signed in yet'}
+              </p>
             </div>
           </div>
 
@@ -354,75 +360,100 @@ export function ProfileSettingsModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-          <div className="space-y-1.5">
-            <label
-              htmlFor="profile-name"
-              className="block text-[13px] font-semibold text-ink-primary"
-            >
-              Display Name
-            </label>
-            <input
-              id="profile-name"
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="w-full rounded-xl bg-frost-white/60 border border-sky-brand/30 px-3.5 py-2.5 text-sm text-ink-primary focus:bg-white focus:border-sky-brand-dark focus:outline-none focus:ring-4 focus:ring-sky-brand/15"
-            />
-          </div>
+        {profile ? (
+          <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+            <div className="space-y-1.5">
+              <label
+                htmlFor="profile-name"
+                className="block text-[13px] font-semibold text-ink-primary"
+              >
+                Display Name
+              </label>
+              <input
+                id="profile-name"
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="w-full rounded-xl bg-frost-white/60 border border-sky-brand/30 px-3.5 py-2.5 text-sm text-ink-primary focus:bg-white focus:border-sky-brand-dark focus:outline-none focus:ring-4 focus:ring-sky-brand/15"
+              />
+            </div>
 
-          <div className="space-y-1.5">
-            <label
-              htmlFor="profile-dept"
-              className="block text-[13px] font-semibold text-ink-primary"
-            >
-              Program / Department
-            </label>
-            <input
-              id="profile-dept"
-              type="text"
-              value={department}
-              onChange={(e) => setDepartment(e.target.value)}
-              className="w-full rounded-xl bg-frost-white/60 border border-sky-brand/30 px-3.5 py-2.5 text-sm text-ink-primary focus:bg-white focus:border-sky-brand-dark focus:outline-none focus:ring-4 focus:ring-sky-brand/15"
-            />
-          </div>
+            <div className="space-y-1.5">
+              <label
+                htmlFor="profile-dept"
+                className="block text-[13px] font-semibold text-ink-primary"
+              >
+                Program / Department
+              </label>
+              <input
+                id="profile-dept"
+                type="text"
+                value={department}
+                onChange={(e) => setDepartment(e.target.value)}
+                className="w-full rounded-xl bg-frost-white/60 border border-sky-brand/30 px-3.5 py-2.5 text-sm text-ink-primary focus:bg-white focus:border-sky-brand-dark focus:outline-none focus:ring-4 focus:ring-sky-brand/15"
+              />
+            </div>
 
-          <div className="space-y-1.5">
-            <label
-              htmlFor="profile-citation"
-              className="block text-[13px] font-semibold text-ink-primary"
-            >
-              Preferred Citation Style
-            </label>
-            <select
-              id="profile-citation"
-              value={citationStyle}
-              onChange={(e) => setCitationStyle(e.target.value)}
-              className="w-full rounded-xl bg-frost-white/60 border border-sky-brand/30 px-3.5 py-2.5 text-sm text-ink-primary focus:bg-white focus:border-sky-brand-dark focus:outline-none focus:ring-4 focus:ring-sky-brand/15"
-            >
-              <option value="APA 7th">APA 7th</option>
-              <option value="IEEE">IEEE</option>
-              <option value="MLA 9th">MLA 9th</option>
-              <option value="Chicago">Chicago</option>
-            </select>
-          </div>
+            <div className="space-y-1.5">
+              <label
+                htmlFor="profile-citation"
+                className="block text-[13px] font-semibold text-ink-primary"
+              >
+                Preferred Citation Style
+              </label>
+              <select
+                id="profile-citation"
+                value={citationStyle}
+                onChange={(e) => setCitationStyle(e.target.value)}
+                className="w-full rounded-xl bg-frost-white/60 border border-sky-brand/30 px-3.5 py-2.5 text-sm text-ink-primary focus:bg-white focus:border-sky-brand-dark focus:outline-none focus:ring-4 focus:ring-sky-brand/15"
+              >
+                <option value="APA 7th">APA 7th</option>
+                <option value="IEEE">IEEE</option>
+                <option value="MLA 9th">MLA 9th</option>
+                <option value="Chicago">Chicago</option>
+              </select>
+            </div>
 
-          <div className="pt-2 flex items-center justify-end gap-2.5">
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-xl border border-sky-brand/30 bg-white px-4 py-2 text-xs font-semibold text-ink-secondary hover:bg-frost-white cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="rounded-xl bg-sky-brand-dark px-4 py-2 text-xs font-semibold text-white hover:bg-sky-brand transition-colors cursor-pointer"
-            >
-              Save Changes
-            </button>
+            <div className="pt-2 flex items-center justify-end gap-2.5">
+              <button
+                type="button"
+                onClick={onClose}
+                className="rounded-xl border border-sky-brand/30 bg-white px-4 py-2 text-xs font-semibold text-ink-secondary hover:bg-frost-white cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="rounded-xl bg-sky-brand-dark px-4 py-2 text-xs font-semibold text-white hover:bg-sky-brand transition-colors cursor-pointer"
+              >
+                Save Changes
+              </button>
+            </div>
+          </form>
+        ) : (
+          <div className="mt-5 space-y-4">
+            <p className="rounded-2xl bg-frost-white border border-sky-brand/20 p-3.5 text-xs leading-relaxed text-ink-secondary">
+              Sign in with your university account to view and manage your
+              profile, citation preferences, and saved research.
+            </p>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={onClose}
+                className="rounded-xl border border-sky-brand/30 bg-white px-4 py-2 text-xs font-semibold text-ink-secondary hover:bg-frost-white cursor-pointer"
+              >
+                Close
+              </button>
+              <Link
+                to="/login"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-sky-brand-dark px-4 py-2 text-xs font-semibold text-white hover:bg-sky-brand"
+              >
+                <LogIn className="w-3.5 h-3.5" />
+                <span>Sign in</span>
+              </Link>
+            </div>
           </div>
-        </form>
+        )}
       </div>
     </div>
   )

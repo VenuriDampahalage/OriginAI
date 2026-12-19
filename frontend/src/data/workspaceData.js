@@ -1,20 +1,23 @@
 export const WORKSPACE_STARTER_PROMPTS = [
   {
-    id: 'starter-1',
-    title: 'Summarize a paper',
+    id: 'starter-summarise',
+    title: 'Summarise a Paper',
+    description: 'Distill methodology, key findings, and limitations from your PDFs.',
     prompt:
-      'Summarize the methodology, dataset, and primary findings of my uploaded paper.',
+      'Summarise the methodology, primary findings, and key limitations across my uploaded papers.',
   },
   {
-    id: 'starter-2',
-    title: 'Verify key claims',
+    id: 'starter-verify',
+    title: 'Verify Key Claims',
+    description: 'Check whether evidence supports or contradicts specific claims.',
     prompt:
-      'Extract the main claims from my sources and verify whether the evidence supports or contradicts them.',
+      'Extract the main claims from my active sources and verify whether the evidence supports or contradicts them.',
   },
   {
-    id: 'starter-3',
-    title: 'Compare methodologies',
+    id: 'starter-compare',
+    title: 'Compare Methodologies',
+    description: 'Contrast experimental designs and trade-offs side by side.',
     prompt:
-      'Compare the experimental approaches and limitations across the selected academic documents.',
+      'Compare the experimental methodologies and limitations across the selected academic documents.',
   },
 ]

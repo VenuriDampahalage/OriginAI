@@ -1,17 +1,24 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import { CheckCircle2, Lock, Mail, X } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
+import { Info, Lock, Mail, X } from 'lucide-react'
 import AuthLayout from '../components/auth/AuthLayout'
 import AuthInput from '../components/auth/AuthInput'
 import GoogleAuthButton from '../components/auth/GoogleAuthButton'
+import {
+  getGoogleOAuthUrl,
+  loginWithEmail,
+  requestPasswordReset,
+} from '../services/authApi'
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export default function LoginPage() {
+  const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [errors, setErrors] = useState({})
   const [statusNotice, setStatusNotice] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   const validate = () => {
     const nextErrors = {}
@@ -33,29 +40,50 @@ export default function LoginPage() {
     return Object.keys(nextErrors).length === 0
   }
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
     setStatusNotice('')
 
     if (!validate()) return
 
-    setStatusNotice(
-      `Signed in as ${email.trim()} (frontend preview — backend auth will be connected later).`
-    )
+    setIsSubmitting(true)
+    try {
+      const response = await loginWithEmail({
+        email: email.trim(),
+        password,
+      })
+      const role = (response?.user?.role || '').toLowerCase()
+      navigate(role === 'admin' ? '/admin' : '/dashboard')
+    } catch (err) {
+      const detail = err?.response?.data?.detail
+      setStatusNotice(
+        detail ||
+          'Could not sign in — the OriginAI authentication service is not connected yet.'
+      )
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   const handleGoogleSignIn = () => {
-    setErrors({})
-    setStatusNotice(
-      'Google OAuth 2.0 sign-in selected (UI preview — backend integration coming later).'
-    )
+    window.location.href = getGoogleOAuthUrl()
   }
 
-  const handleForgotPassword = () => {
+  const handleForgotPassword = async () => {
     setErrors({})
-    setStatusNotice(
-      'Password reset is a frontend placeholder for now — no email was sent.'
-    )
+    const trimmedEmail = email.trim()
+    if (!trimmedEmail || !EMAIL_REGEX.test(trimmedEmail)) {
+      setErrors({ email: 'Enter your academic email first to reset your password.' })
+      return
+    }
+    try {
+      await requestPasswordReset(trimmedEmail)
+      setStatusNotice(`Password reset instructions sent to ${trimmedEmail}.`)
+    } catch {
+      setStatusNotice(
+        'Could not request password reset — the OriginAI authentication service is not connected yet.'
+      )
+    }
   }
 
   return (
@@ -89,14 +117,14 @@ export default function LoginPage() {
         <span className="h-px flex-1 bg-sky-brand/20" />
       </div>
 
-      {/* Frontend-only feedback banner */}
+      {/* API feedback banner */}
       {statusNotice && (
         <div
           role="status"
-          className="mb-4 flex items-start gap-2.5 rounded-xl bg-sage-brand-tint border border-sage-brand/50 px-3.5 py-2.5 text-xs leading-relaxed text-ink-primary"
+          className="mb-4 flex items-start gap-2.5 rounded-xl bg-sky-brand-tint border border-sky-brand/40 px-3.5 py-2.5 text-xs leading-relaxed text-ink-primary"
         >
-          <CheckCircle2
-            className="w-4 h-4 text-sage-brand-dark shrink-0 mt-0.5"
+          <Info
+            className="w-4 h-4 text-sky-brand-dark shrink-0 mt-0.5"
             aria-hidden="true"
           />
           <span className="flex-1">{statusNotice}</span>
@@ -154,9 +182,10 @@ export default function LoginPage() {
 
         <button
           type="submit"
-          className="mt-2 w-full rounded-xl bg-sky-brand-dark py-2.5 px-4 text-sm font-semibold text-white shadow-sm transition-all duration-150 hover:bg-sky-brand active:scale-[0.99] cursor-pointer"
+          disabled={isSubmitting}
+          className="mt-2 w-full rounded-xl bg-sky-brand-dark py-2.5 px-4 text-sm font-semibold text-white shadow-sm transition-all duration-150 hover:bg-sky-brand disabled:opacity-50 active:scale-[0.99] cursor-pointer"
         >
-          Sign in
+          {isSubmitting ? 'Signing in...' : 'Sign in'}
         </button>
       </form>
     </AuthLayout>

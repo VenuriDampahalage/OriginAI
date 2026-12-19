@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
   GraduationCap,
   Layers,
@@ -21,16 +22,15 @@ const CHIP_ICONS = {
 }
 
 export default function ResearchPromptBar() {
+  const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [attachedFile, setAttachedFile] = useState(null)
   const [sparkleIndex, setSparkleIndex] = useState(0)
-  const [submittedNotice, setSubmittedNotice] = useState('')
   const inputRef = useRef(null)
   const fileInputRef = useRef(null)
 
   const handleSuggestionClick = (samplePrompt) => {
     setQuery(samplePrompt)
-    setSubmittedNotice('')
     inputRef.current?.focus()
   }
 
@@ -38,7 +38,6 @@ export default function ResearchPromptBar() {
     const nextPrompt = SPARKLE_SAMPLE_PROMPTS[sparkleIndex]
     setQuery(nextPrompt)
     setSparkleIndex((prev) => (prev + 1) % SPARKLE_SAMPLE_PROMPTS.length)
-    setSubmittedNotice('')
     inputRef.current?.focus()
   }
 
@@ -57,9 +56,7 @@ export default function ResearchPromptBar() {
       inputRef.current?.focus()
       return
     }
-    setSubmittedNotice(
-      `Ready to research: "${trimmed}" — interactive Student Workspace will open here in Phase 4.`
-    )
+    navigate('/workspace', { state: { initialQuery: trimmed } })
   }
 
   return (
@@ -76,7 +73,6 @@ export default function ResearchPromptBar() {
           value={query}
           onChange={(e) => {
             setQuery(e.target.value)
-            if (submittedNotice) setSubmittedNotice('')
           }}
           placeholder="Ask a research question..."
           aria-label="Ask a research question"
@@ -124,7 +120,7 @@ export default function ResearchPromptBar() {
         </div>
       </form>
 
-      {/* Optional mock attached file pill */}
+      {/* Optional attached file pill */}
       {attachedFile && (
         <div className="mt-2.5 flex justify-center">
           <span className="inline-flex items-center gap-2 rounded-full bg-sage-brand-tint border border-sage-brand/45 px-3.5 py-1 text-xs font-medium text-ink-primary">
@@ -139,24 +135,6 @@ export default function ResearchPromptBar() {
               <X className="w-3.5 h-3.5" />
             </button>
           </span>
-        </div>
-      )}
-
-      {/* Frontend-only submit feedback */}
-      {submittedNotice && (
-        <div
-          role="status"
-          className="mt-3 mx-auto max-w-2xl flex items-center justify-between gap-3 rounded-2xl bg-white/95 border border-sky-brand/35 px-4 py-2.5 text-xs sm:text-sm text-ink-primary shadow-card"
-        >
-          <span>{submittedNotice}</span>
-          <button
-            type="button"
-            onClick={() => setSubmittedNotice('')}
-            aria-label="Dismiss message"
-            className="shrink-0 rounded-full p-1 text-ink-muted hover:bg-frost-white hover:text-ink-primary"
-          >
-            <X className="w-4 h-4" />
-          </button>
         </div>
       )}
 
