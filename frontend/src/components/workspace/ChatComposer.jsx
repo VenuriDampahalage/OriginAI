@@ -3,11 +3,13 @@ import { FileText, Paperclip, Send, X } from 'lucide-react'
 
 export default function ChatComposer({
   activeSourceCount,
+  projectName,
+  initialText = '',
   isSubmitting = false,
   onSend,
   onAttachFile,
 }) {
-  const [input, setInput] = useState('')
+  const [input, setInput] = useState(initialText)
   const [pendingFile, setPendingFile] = useState('')
   const fileRef = useRef(null)
 
@@ -36,23 +38,25 @@ export default function ChatComposer({
     event.target.value = ''
   }
 
-  const placeholder =
-    activeSourceCount > 0
+  const placeholder = projectName
+    ? `Ask within "${projectName}" across ${activeSourceCount} active source${activeSourceCount === 1 ? '' : 's'}...`
+    : activeSourceCount > 0
       ? `Ask a research question across ${activeSourceCount} active source${activeSourceCount === 1 ? '' : 's'}...`
       : 'Ask a research question or upload an academic PDF...'
 
   return (
-    <div className="border-t border-sky-brand/15 bg-frost-white/90 backdrop-blur-md px-4 sm:px-6 py-3.5">
+    <div className="border-t border-sky-brand/15 bg-frost-white/95 backdrop-blur-md px-4 sm:px-6 py-3.5">
       <div className="mx-auto max-w-3xl">
         {pendingFile && (
           <div className="mb-2 flex items-center">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-sage-brand-tint border border-sage-brand/45 px-3 py-1 text-xs font-medium text-ink-primary">
               <FileText className="w-3.5 h-3.5 text-sage-brand-dark" />
               <span className="max-w-[240px] truncate">{pendingFile}</span>
+              <span className="text-[10.5px] text-ink-muted">· Added to Sources</span>
               <button
                 type="button"
                 onClick={() => setPendingFile('')}
-                aria-label="Remove attached file"
+                aria-label="Dismiss uploaded file badge"
                 className="rounded-full p-0.5 hover:bg-sage-brand/35 cursor-pointer"
               >
                 <X className="w-3 h-3" />
@@ -71,14 +75,14 @@ export default function ChatComposer({
             accept=".pdf,.doc,.docx,.txt"
             onChange={handleFileChange}
             className="hidden"
-            aria-label="Attach academic document"
+            aria-label="Upload academic PDF"
           />
 
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
-            title="Attach academic PDF"
-            aria-label="Attach academic PDF"
+            title="Upload academic PDF"
+            aria-label="Upload academic PDF"
             className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-ink-muted hover:bg-frost-white hover:text-sky-brand-dark transition-colors cursor-pointer"
           >
             <Paperclip className="w-[18px] h-[18px]" />
@@ -105,7 +109,7 @@ export default function ChatComposer({
         </form>
 
         <p className="mt-1.5 text-center text-[11px] text-ink-muted">
-          OriginAI verifies claims against your uploaded sources. Inspect the Provenance Explorer for source-to-claim lineage.
+          OriginAI verifies claims against your active PDFs. Click citations or open the Provenance Explorer to inspect lineage.
         </p>
       </div>
     </div>

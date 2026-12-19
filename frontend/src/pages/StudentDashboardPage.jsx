@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { Info, X } from 'lucide-react'
 import { SmallLeafCluster } from '../components/home/BackgroundDecor'
 import DashboardNavbar from '../components/dashboard/DashboardNavbar'
 import WelcomeSection from '../components/dashboard/WelcomeSection'
@@ -13,49 +14,91 @@ import {
   SavedItemModal,
 } from '../components/dashboard/DashboardModals'
 import {
-  DEFAULT_STUDENT_PROFILE,
-  INITIAL_PROJECTS,
-  INITIAL_RECENT_CONVERSATIONS,
-  INITIAL_SAVED_RESEARCH,
-} from '../data/dashboardData'
-
-let projectCounter = 10
+  createProject,
+  deleteSavedResearch,
+  fetchConversations,
+  fetchCurrentUser,
+  fetchProjects,
+  fetchSavedResearch,
+  updateCurrentUser,
+} from '../services/workspaceApi'
 
 export default function StudentDashboardPage() {
-  const [profile, setProfile] = useState(DEFAULT_STUDENT_PROFILE)
-  const [projects, setProjects] = useState(INITIAL_PROJECTS)
-  const [conversations] = useState(INITIAL_RECENT_CONVERSATIONS)
-  const [savedItems, setSavedItems] = useState(INITIAL_SAVED_RESEARCH)
+  const [profile, setProfile] = useState(null)
+  const [projects, setProjects] = useState([])
+  const [conversations, setConversations] = useState([])
+  const [savedItems, setSavedItems] = useState([])
 
   const [activeTab, setActiveTab] = useState('dashboard')
-  const [previewEmpty, setPreviewEmpty] = useState(false)
+  const [statusNotice, setStatusNotice] = useState('')
 
   const [isCreateProjectOpen, setIsCreateProjectOpen] = useState(false)
   const [selectedProject, setSelectedProject] = useState(null)
   const [selectedSavedItem, setSelectedSavedItem] = useState(null)
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
 
-  const visibleProjects = previewEmpty ? [] : projects
-  const visibleConversations = previewEmpty ? [] : conversations
-  const visibleSavedItems = previewEmpty ? [] : savedItems
+  useEffect(() => {
+    let active = true
 
-  const handleCreateProject = ({ name, description }) => {
-    projectCounter += 1
-    const newProject = {
-      id: `proj-${projectCounter}`,
-      name,
-      description,
-      conversationsCount: 0,
-      documentsCount: 0,
-      updatedAt: 'Just now',
-      documents: [],
+    async function loadDashboard() {
+      const [user, loadedProjects, loadedConvs, loadedSaved] =
+        await Promise.all([
+          fetchCurrentUser(),
+          fetchProjects(),
+          fetchConversations(),
+          fetchSavedResearch(),
+        ])
+
+      if (!active) return
+
+      setProfile(user)
+      setProjects(loadedProjects)
+      setConversations(loadedConvs)
+      setSavedItems(loadedSaved)
     }
-    setProjects((prev) => [newProject, ...prev])
-    if (previewEmpty) setPreviewEmpty(false)
+
+    loadDashboard()
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const handleCreateProject = async ({ name, description }) => {
+    setStatusNotice('')
+    try {
+      const created = await createProject({ name, description })
+      if (created) {
+        setProjects((prev) => [created, ...prev])
+      }
+    } catch {
+      setStatusNotice(
+        `Could not create project "${name}" — OriginAI backend API is not connected yet.`
+      )
+    }
   }
 
-  const handleRemoveSavedItem = (itemId) => {
-    setSavedItems((prev) => prev.filter((item) => item.id !== itemId))
+  const handleRemoveSavedItem = async (itemId) => {
+    setStatusNotice('')
+    try {
+      await deleteSavedResearch(itemId)
+      setSavedItems((prev) => prev.filter((item) => item.id !== itemId))
+    } catch {
+      setStatusNotice(
+        'Could not remove saved item — OriginAI backend API is not connected yet.'
+      )
+    }
+  }
+
+  const handleSaveProfile = async (nextProfile) => {
+    setStatusNotice('')
+    try {
+      const updated = await updateCurrentUser(nextProfile)
+      setProfile(updated || nextProfile)
+    } catch {
+      setStatusNotice(
+        'Could not update profile — OriginAI backend API is not connected yet.'
+      )
+    }
   }
 
   return (
@@ -80,34 +123,52 @@ export default function StudentDashboardPage() {
         activeTab={activeTab}
         onSelectTab={setActiveTab}
         onOpenSettings={() => setIsSettingsOpen(true)}
-        previewEmpty={previewEmpty}
-        onTogglePreviewEmpty={() => setPreviewEmpty((prev) => !prev)}
       />
 
       {/* Main Content */}
       <main className="mx-auto max-w-6xl px-4 sm:px-6 py-7 sm:py-9 space-y-7 sm:space-y-8">
+        {statusNotice && (
+          <div
+            role="status"
+            className="flex items-center justify-between gap-3 rounded-2xl bg-white border border-sky-brand/30 px-4 py-2.5 text-xs sm:text-sm text-ink-secondary shadow-xs"
+          >
+            <div className="flex items-center gap-2.5">
+              <Info className="w-4 h-4 text-sky-brand-dark shrink-0" />
+              <span>{statusNotice}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setStatusNotice('')}
+              aria-label="Dismiss notice"
+              className="rounded-lg p-1 text-ink-muted hover:bg-frost-white hover:text-ink-primary cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        )}
+
         {/* 1. Welcome & 2. Quick Research Actions */}
         <WelcomeSection profile={profile} />
 
         {/* 3. Activity Overview */}
         <ActivityOverview
-          projectsCount={visibleProjects.length}
-          conversationsCount={visibleConversations.length}
-          savedCount={visibleSavedItems.length}
+          projectsCount={projects.length}
+          conversationsCount={conversations.length}
+          savedCount={savedItems.length}
         />
 
         {/* 4. My Projects */}
         <ProjectsSection
-          projects={visibleProjects}
+          projects={projects}
           onOpenCreateModal={() => setIsCreateProjectOpen(true)}
           onSelectProject={setSelectedProject}
         />
 
         {/* 5. Recent Conversations & 6. Saved Research */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
-          <RecentConversationsSection conversations={visibleConversations} />
+          <RecentConversationsSection conversations={conversations} />
           <SavedResearchSection
-            savedItems={visibleSavedItems}
+            savedItems={savedItems}
             onSelectItem={setSelectedSavedItem}
             onRemoveItem={handleRemoveSavedItem}
           />
@@ -135,7 +196,7 @@ export default function StudentDashboardPage() {
         <ProfileSettingsModal
           isOpen={isSettingsOpen}
           profile={profile}
-          onSave={setProfile}
+          onSave={handleSaveProfile}
           onClose={() => setIsSettingsOpen(false)}
         />
       )}

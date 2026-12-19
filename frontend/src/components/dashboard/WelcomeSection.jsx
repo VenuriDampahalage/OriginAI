@@ -19,7 +19,7 @@ const ACTION_ICONS = {
 }
 
 export default function WelcomeSection({ profile }) {
-  const firstName = profile.name?.trim().split(/\s+/)[0] || 'Researcher'
+  const firstName = profile?.name?.trim().split(/\s+/)[0] || null
 
   return (
     <section id="dashboard-top" className="space-y-4">
@@ -38,11 +38,19 @@ export default function WelcomeSection({ profile }) {
           <div className="min-w-0">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-sage-brand-tint border border-sage-brand/45 px-2.5 py-0.5 text-[11px] font-semibold text-ink-primary">
               <Sparkles className="w-3 h-3 text-sage-brand-dark" aria-hidden="true" />
-              <span>{profile.department}</span>
+              <span>{profile?.department || profile?.role || 'Personal Research Overview'}</span>
             </span>
 
             <h1 className="mt-2 font-display text-2xl sm:text-3xl font-black tracking-tight text-ink-primary">
-              Welcome back, <span className="text-sky-brand-dark">{firstName}</span>
+              {firstName ? (
+                <>
+                  Welcome back, <span className="text-sky-brand-dark">{firstName}</span>
+                </>
+              ) : (
+                <>
+                  Welcome to <span className="text-sky-brand-dark">OriginAI</span>
+                </>
+              )}
             </h1>
 
             <p className="mt-1 max-w-xl text-sm text-ink-secondary leading-relaxed">

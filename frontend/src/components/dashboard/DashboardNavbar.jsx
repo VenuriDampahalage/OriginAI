@@ -4,6 +4,7 @@ import {
   Bookmark,
   FolderKanban,
   LayoutDashboard,
+  LogIn,
   Menu,
   MessageSquare,
   Settings,
@@ -26,8 +27,6 @@ export default function DashboardNavbar({
   activeTab,
   onSelectTab,
   onOpenSettings,
-  previewEmpty,
-  onTogglePreviewEmpty,
 }) {
   const [mobileOpen, setMobileOpen] = useState(false)
 
@@ -89,29 +88,25 @@ export default function DashboardNavbar({
 
         {/* Right Controls */}
         <div className="flex items-center gap-2">
-          {/* Subtle toggle to inspect populated mock state vs. Ollie empty states */}
-          <button
-            type="button"
-            onClick={onTogglePreviewEmpty}
-            title="Switch between sample research data and empty state preview"
-            className={`hidden sm:inline-flex items-center rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
-              previewEmpty
-                ? 'bg-sky-brand-tint border-sky-brand/45 text-sky-brand-dark'
-                : 'bg-frost-white border-sky-brand/20 text-ink-secondary hover:border-sky-brand/40'
-            }`}
-          >
-            {previewEmpty ? 'Show sample data' : 'Preview empty state'}
-          </button>
-
-          <button
-            type="button"
-            onClick={onOpenSettings}
-            title={`${profile.name} — Profile & Settings`}
-            aria-label="Open profile and settings"
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-sage-brand/40 border border-sage-brand/60 font-display text-xs font-extrabold text-ink-primary hover:bg-sage-brand/60 transition-colors cursor-pointer"
-          >
-            {getInitials(profile.name)}
-          </button>
+          {profile ? (
+            <button
+              type="button"
+              onClick={onOpenSettings}
+              title={`${profile.name || profile.email} — Profile & Settings`}
+              aria-label="Open profile and settings"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-sage-brand/40 border border-sage-brand/60 font-display text-xs font-extrabold text-ink-primary hover:bg-sage-brand/60 transition-colors cursor-pointer"
+            >
+              {getInitials(profile.name || profile.email)}
+            </button>
+          ) : (
+            <Link
+              to="/login"
+              className="inline-flex items-center gap-1.5 rounded-full border border-sky-brand/30 bg-white px-3.5 py-1.5 text-xs font-semibold text-sky-brand-dark hover:bg-sky-brand-tint transition-colors"
+            >
+              <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Sign in</span>
+            </Link>
+          )}
 
           <button
             type="button"
@@ -166,17 +161,6 @@ export default function DashboardNavbar({
           >
             <Settings className="w-4 h-4 text-ink-muted" />
             <span>Settings / My Profile</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              onTogglePreviewEmpty()
-              setMobileOpen(false)
-            }}
-            className="w-full mt-1 rounded-xl border border-sky-brand/25 bg-frost-white px-3 py-2 text-xs font-semibold text-sky-brand-dark text-left cursor-pointer"
-          >
-            {previewEmpty ? 'Show sample data' : 'Preview empty state'}
           </button>
         </div>
       )}
